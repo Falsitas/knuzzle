@@ -2,6 +2,15 @@ import type { Song } from "../types";
 
 /** 한 부의 곡 목록. 번호는 1부터 시작합니다. 폰트는 포스터에 맞춘 손글씨(fonts.ts). */
 export function SongList({ songs }: { songs: Song[] }) {
+  // 곡을 아직 채우지 않은 부 (data 의 songs 가 빈 배열)
+  if (songs.length === 0) {
+    return (
+      <p className="py-10 text-center font-setlist-note text-lg text-muted-foreground">
+        셋리스트 준비 중이에요.
+      </p>
+    );
+  }
+
   return (
     <ol className="space-y-1">
       {songs.map((song, i) => (

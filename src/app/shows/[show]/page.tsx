@@ -5,17 +5,17 @@ import { Music, Music2 } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { Logo } from "@/components/logo";
 import { NavCard } from "@/components/nav-card";
-import { ReviewEventCard } from "@/features/comments/components/review-event-card";
+import { ReviewsCard } from "@/features/comments/components/reviews-card";
 import { getParts } from "@/features/setlist/parts";
 import { shows } from "@/features/shows/data";
-import { getShow, reviewsHref, showLabel } from "@/features/shows/queries";
+import { getShow, showLabel } from "@/features/shows/queries";
 
 // 부마다 번갈아 쓰는 음표 아이콘 (1부 ♫, 2부 ♪ …)
 const partIcons = [Music, Music2];
 
 // data 에 있는 공연 페이지를 빌드 시점에 미리 만들어 둡니다.
 export function generateStaticParams() {
-  return shows.map((s) => ({ show: s.slug }));
+  return shows.map((s) => ({ show: String(s.id) }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/shows/[show]">): Promise<Metadata> {
@@ -24,23 +24,23 @@ export async function generateMetadata({ params }: PageProps<"/shows/[show]">): 
   return { title: showLabel(show), description: `${show.date} · ${show.venue}` };
 }
 
-/** 공연 페이지: 로고 + 공연 정보 + 셋리스트·후기로 가는 링크 */
+/** 공연 페이지: 로고 + 공연 정보 + 셋리스트·후기(후기가 있는 공연만)로 가는 링크 */
 export default function ShowPage({ params }: PageProps<"/shows/[show]">) {
   return (
     <main className="mx-auto w-full max-w-md px-5 pb-16 pt-6">
-      <BackLink />
+      <BackLink href="/shows" label="공연 목록" />
       {/* URL 값(params)은 Suspense 안에서 읽습니다 (Cache Components 규칙). */}
       <Suspense>
         {params.then(({ show }) => (
-          <ShowContent slug={show} />
+          <ShowContent param={show} />
         ))}
       </Suspense>
     </main>
   );
 }
 
-function ShowContent({ slug }: { slug: string }) {
-  const show = getShow(slug);
+function ShowContent({ param }: { param: string }) {
+  const show = getShow(param);
   if (!show) notFound();
 
   return (
@@ -63,7 +63,7 @@ function ShowContent({ slug }: { slug: string }) {
             description={part.description ?? `${part.title} 공연곡 확인하기`}
           />
         ))}
-        <ReviewEventCard href={reviewsHref(show)} />
+        <ReviewsCard show={show} />
       </nav>
     </div>
   );

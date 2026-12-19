@@ -17,14 +17,14 @@ const initialState: CommentFormState = {
 
 /**
  * 공연 후기 이벤트 폼.
- * - showSlug: 어느 공연의 후기인지 (숨김 필드로 함께 제출)
+ * - showId: 어느 공연의 후기인지 (숨김 필드로 함께 제출)
  * - songOptions: "기억에 남는 곡" 입력 시 보여줄 추천 목록
  */
 export function CommentForm({
-  showSlug,
+  showId,
   songOptions = [],
 }: {
-  showSlug: string;
+  showId: number;
   songOptions?: string[];
 }) {
   const [state, formAction, pending] = useActionState(addComment, initialState);
@@ -37,7 +37,7 @@ export function CommentForm({
         fields={state.fields}
         formAction={formAction}
         pending={pending}
-        showSlug={showSlug}
+        showId={showId}
         songOptions={songOptions}
       />
       {state.message && (
@@ -62,13 +62,13 @@ function FormBody({
   fields,
   formAction,
   pending,
-  showSlug,
+  showId,
   songOptions,
 }: {
   fields: CommentFormFields;
   formAction: (formData: FormData) => void;
   pending: boolean;
-  showSlug: string;
+  showId: number;
   songOptions: string[];
 }) {
   // 필수 항목이 모두 채워졌을 때만 제출 버튼을 켭니다.
@@ -83,7 +83,7 @@ function FormBody({
       onInput={(e) => setComplete(e.currentTarget.checkValidity())}
       className="flex flex-col"
     >
-      <input type="hidden" name="show" value={showSlug} />
+      <input type="hidden" name="show" value={showId} />
 
       <Question number="01" title="이름 또는 닉네임" required htmlFor="nickname" description="이벤트 당첨자 발표에 사용됩니다.">
         <Input

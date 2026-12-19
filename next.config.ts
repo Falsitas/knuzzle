@@ -5,11 +5,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // 셋리스트 사이트 시절 주소(QR 코드 등)를 공연 하위 주소로 보냅니다.
-  // 2026-12-05 는 src/features/shows/data/2026-12-05.ts 의 slug 입니다.
+  // 2 는 2026.12.05 공연의 번호입니다 (src/features/shows/data/2.ts 의 id).
   redirects() {
     return [
-      { source: "/setlist/:part", destination: "/shows/2026-12-05/setlist/:part", permanent: false },
-      { source: "/reviews", destination: "/shows/2026-12-05/reviews", permanent: false },
+      { source: "/setlist/:part", destination: "/shows/2/setlist/:part", permanent: false },
+      { source: "/reviews", destination: "/shows/2/reviews", permanent: false },
     ];
   },
   turbopack: {

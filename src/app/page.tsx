@@ -1,33 +1,17 @@
-import Link from "next/link";
 import { Logo } from "@/components/logo";
-import { ShowList } from "@/features/shows/components/show-list";
-import { shows } from "@/features/shows/data";
-
-// 메인에 보여줄 최근 공연 수 (나머지는 /shows 에서)
-const RECENT_SHOWS = 3;
+import { SocialLinks } from "@/components/social-links";
 
 /**
- * 사이트 메인 (뼈대).
- * 섹션을 늘릴 때는 src/features/<기능>/ 을 만들고 여기에는 컴포넌트만 조립해 넣으세요.
+ * 대문: 로고와 SNS 프로필 버튼(인스타그램·유튜브)을 가운데에 둡니다. 다른 페이지로는 오른쪽 위 메뉴(사이드 바)로 이동하고,
+ * 푸터는 layout.tsx 에서 모든 페이지에 붙습니다.
  */
 export default function HomePage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col items-center px-5 pb-16 pt-16 text-center">
-      <Logo className="h-auto w-full" />
-
-      <section aria-labelledby="shows-heading" className="mt-14 w-full">
-        <div className="mb-4 flex items-baseline justify-between">
-          <h2 id="shows-heading" className="text-2xl font-bold">
-            공연
-          </h2>
-          {shows.length > RECENT_SHOWS && (
-            <Link href="/shows" className="text-sm text-primary hover:underline">
-              전체 보기
-            </Link>
-          )}
-        </div>
-        <ShowList shows={shows.slice(0, RECENT_SHOWS)} />
-      </section>
+    <main className="mx-auto flex min-h-[80svh] w-full max-w-md flex-col items-center justify-center px-5 py-16">
+      <h1 className="w-full">
+        <Logo className="h-auto w-full" />
+      </h1>
+      <SocialLinks className="mt-10 w-full" />
     </main>
   );
 }

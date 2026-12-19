@@ -34,7 +34,7 @@ export async function addComment(
     snsConsent: String(formData.get("snsConsent") ?? ""),
   };
   const honeypot = String(formData.get("website") ?? "");
-  // 어느 공연의 후기인지 (폼의 숨김 필드). data 에 있는 공연만 받습니다.
+  // 어느 공연의 후기인지 (폼의 숨김 필드). data 에 있고 후기 이벤트가 진행 중(open)인 공연만 받습니다.
   const show = getShow(String(formData.get("show") ?? ""));
 
   const fail = (message: string): CommentFormState => ({
@@ -54,6 +54,7 @@ export async function addComment(
   if (honeypot) return success("후기가 제출됐어요. 참여해 주셔서 감사합니다!");
 
   if (!show) return fail("공연 정보를 찾을 수 없어요. 페이지를 새로고침해주세요.");
+  if (show.reviews !== "open") return fail("후기 이벤트가 끝나서 더 이상 후기를 받지 않아요.");
   if (!fields.nickname) return fail("이름 또는 닉네임을 입력해주세요.");
   if (fields.nickname.length > COMMENT_LIMITS.nickname)
     return fail(`이름 또는 닉네임은 ${COMMENT_LIMITS.nickname}자 이내로 입력해주세요.`);

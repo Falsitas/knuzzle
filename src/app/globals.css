@@ -5,14 +5,15 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * 검정 + 주황 테마 (shadcn 변수).
+ * 검정 + 주황 테마 (shadcn 변수). 배경은 단색 검정입니다.
  * 색을 바꾸려면 아래 :root 값만 수정하세요. 모든 shadcn 컴포넌트에 반영됩니다.
  * 다크 테마 전용이라 <html class="dark"> 로 고정해 두었습니다.
  */
 :root {
   color-scheme: dark;
 
-  --background: #0a0a0a;
+  /* 배경: 단색 검정 (이미지 없음) */
+  --background: #000000;
   --foreground: #f5f5f5;
   --card: #141414;
   --card-foreground: #f5f5f5;
@@ -112,14 +113,6 @@
   body {
     @apply bg-background text-foreground;
     -webkit-tap-highlight-color: transparent;
-    /*
-     * 크리스마스 소품 바둑판 배경 (public/patterns/christmas.svg).
-     * 밝기는 SVG 안의 opacity, 소품 간격은 background-size 로 조절합니다.
-     */
-    background-image: url("/patterns/christmas.svg");
-    background-size: 270px 270px;
-    background-repeat: repeat;
-    background-position: center top;
   }
   html {
     @apply font-sans;
@@ -150,4 +143,41 @@
 @keyframes candle-rays {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.45; }
+}
+
+/*
+ * 대문 SNS 버튼 (src/components/social-links.tsx)
+ * 테두리·빛: --social-colors 그라데이션이 천천히 회전, 마우스를 올리면 빛줄기가 스쳐 지나감.
+ * "동작 줄이기" 설정을 켠 기기에서는 멈춰 있습니다.
+ */
+@property --social-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.social-link,
+.social-link__glow {
+  background: conic-gradient(from var(--social-angle), var(--social-colors));
+}
+.social-link__shine {
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.28), transparent);
+  transform: translateX(0) skewX(-20deg);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .social-link,
+  .social-link__glow {
+    animation: social-spin 5s linear infinite;
+  }
+  .social-link:hover .social-link__shine,
+  .social-link:focus-visible .social-link__shine {
+    animation: social-shine 0.8s ease-out;
+  }
+}
+@keyframes social-spin {
+  to { --social-angle: 360deg; }
+}
+@keyframes social-shine {
+  0% { opacity: 1; transform: translateX(0) skewX(-20deg); }
+  100% { opacity: 1; transform: translateX(400%) skewX(-20deg); }
 }

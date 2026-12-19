@@ -33,7 +33,9 @@ export async function CommentList({ show }: { show: Show }) {
       )}
 
       {comments.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">첫 후기를 남겨보세요.</p>
+        <p className="py-8 text-center text-sm text-muted-foreground">
+          {show.reviews === "open" ? "첫 후기를 남겨보세요." : "남겨진 후기가 없어요."}
+        </p>
       ) : (
         <ul>
           {comments.map((c) => (

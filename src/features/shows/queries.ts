@@ -1,17 +1,17 @@
 import { shows } from "./data";
 import type { Show } from "./types";
 
-/** URL 의 slug 로 공연을 찾습니다. 없으면 null. */
-export function getShow(slug: string): Show | null {
-  return shows.find((s) => s.slug === slug) ?? null;
+/** URL 의 공연 번호("2")로 공연을 찾습니다. 없는 번호거나 "02" 같은 형식이면 null. */
+export function getShow(param: string): Show | null {
+  return shows.find((s) => String(s.id) === param) ?? null;
 }
 
-/** 공연 페이지 주소: /shows/<slug> */
+/** 공연 페이지 주소: /shows/<id> */
 export function showHref(show: Show): string {
-  return `/shows/${show.slug}`;
+  return `/shows/${show.id}`;
 }
 
-/** 후기 페이지 주소: /shows/<slug>/reviews */
+/** 후기 페이지 주소: /shows/<id>/reviews */
 export function reviewsHref(show: Show): string {
   return `${showHref(show)}/reviews`;
 }
@@ -28,5 +28,5 @@ export function showLabel(show: Show): string {
 
 /** 후기 DB(comments.page_slug)에 쓰는 이름 */
 export function commentsSlugOf(show: Show): string {
-  return show.commentsSlug ?? show.slug;
+  return show.commentsSlug ?? `show-${show.id}`;
 }

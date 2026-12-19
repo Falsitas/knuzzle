@@ -3,26 +3,26 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { cn } from "@/lib/utils";
-import { ReviewEventCard } from "@/features/comments/components/review-event-card";
+import { ReviewsCard } from "@/features/comments/components/reviews-card";
 import { SetlistHeading } from "@/features/setlist/components/setlist-heading";
 import { SongList } from "@/features/setlist/components/song-list";
 import { setlistFontVariables } from "@/features/setlist/fonts";
 import { getPart, getParts } from "@/features/setlist/parts";
 import { shows } from "@/features/shows/data";
-import { getShow, reviewsHref, showHref, showLabel } from "@/features/shows/queries";
+import { getShow, showHref, showLabel } from "@/features/shows/queries";
 
 // 모든 공연의 1부, 2부… 페이지를 빌드 시점에 미리 만들어 둡니다.
 export function generateStaticParams() {
   return shows.flatMap((show) =>
-    getParts(show).map((p) => ({ show: show.slug, part: String(p.number) })),
+    getParts(show).map((p) => ({ show: String(show.id), part: String(p.number) })),
   );
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/shows/[show]/setlist/[part]">): Promise<Metadata> {
-  const { show: slug, part: partParam } = await params;
-  const show = getShow(slug);
+  const { show: showParam, part: partParam } = await params;
+  const show = getShow(showParam);
   const part = show && getPart(show, partParam);
   if (!show || !part) return {};
   return { title: `${part.title} 셋리스트 · ${showLabel(show)}` };
@@ -37,15 +37,15 @@ export default function SetlistPartPage({ params }: PageProps<"/shows/[show]/set
       */}
       <Suspense>
         {params.then(({ show, part }) => (
-          <PartContent slug={show} partParam={part} />
+          <PartContent showParam={show} partParam={part} />
         ))}
       </Suspense>
     </main>
   );
 }
 
-function PartContent({ slug, partParam }: { slug: string; partParam: string }) {
-  const show = getShow(slug);
+function PartContent({ showParam, partParam }: { showParam: string; partParam: string }) {
+  const show = getShow(showParam);
   const part = show && getPart(show, partParam);
   if (!show || !part) notFound();
 
@@ -57,10 +57,12 @@ function PartContent({ slug, partParam }: { slug: string; partParam: string }) {
 
       <SongList songs={part.songs} />
 
-      {/* 셋리스트를 본 뒤 후기 이벤트로 (공연 페이지와 같은 버튼, 아이콘만 촛불) */}
-      <nav aria-label="공연 후기" className="mt-10">
-        <ReviewEventCard href={reviewsHref(show)} icon="candle" />
-      </nav>
+      {/* 셋리스트를 본 뒤 공연 후기로 (공연 페이지와 같은 버튼, 아이콘만 촛불) */}
+      {show.reviews !== "none" && (
+        <nav aria-label="공연 후기" className="mt-10">
+          <ReviewsCard show={show} icon="candle" />
+        </nav>
+      )}
     </>
   );
 }

@@ -7,16 +7,17 @@ Next.js 16 (App Router) + PostgreSQL, 배포는 Vercel + Supabase.
 
 | 경로 | 내용 |
 |---|---|
-| `/` | 사이트 메인 (뼈대): 로고, 최근 공연 목록 |
-| `/shows` | 전체 공연 목록 |
+| `/` | 대문: 로고 + 푸터. 오른쪽 위 햄버거 버튼으로 사이드 바 메뉴(대문·소개·공연)를 여닫음 (모든 페이지 공통) |
+| `/about` | 소개 (지금은 인사 문구만) |
+| `/shows` | 공연 목록: 로고 + 전체 공연 카드 |
 | `/shows/<공연>` | 공연 페이지: 공연 정보, 셋리스트·후기로 가는 링크 |
 | `/shows/<공연>/setlist/1`, `/2` | 1부, 2부 셋리스트. 공연 data 의 `sections` 순서대로 만들어짐 |
-| `/shows/<공연>/reviews` | 공연 후기 이벤트 폼 + 남겨진 후기 목록 (SNS 게시 동의한 후기만, 최신순) |
+| `/shows/<공연>/reviews` | 공연 후기. 이벤트 진행 중(`reviews: "open"`)이면 작성 폼 + 목록, 끝났으면(`"closed"`) 목록만. 목록은 SNS 게시 동의한 후기만, 최신순 |
 
-`<공연>` 은 공연 data 의 `slug` 입니다 (예: `2026-12-05`).
+`<공연>` 은 공연 번호(`id`)입니다. 1번부터 1씩 늘려 붙입니다 (예: 2026.12.05 공연은 `/shows/2`).
 
 예전 셋리스트 사이트 주소(`/setlist/1`, `/reviews`)는 `next.config.ts` 의 `redirects` 로
-2026-12-05 공연 페이지로 넘어갑니다 (이미 뿌린 QR 코드 대비).
+2번 공연(2026.12.05) 페이지로 넘어갑니다 (이미 뿌린 QR 코드 대비).
 
 ## 구조
 
@@ -28,9 +29,10 @@ db/
   migrations/                이미 있는 DB 를 바꿀 때 실행하는 변경 SQL (날짜순)
 src/
   app/                       라우팅 (페이지는 features 를 조립만 함)
-    layout.tsx               폰트, 메타데이터, 공통 푸터
-    globals.css              색 테마 (:root 의 shadcn 변수, 검정 + 주황), 배경 패턴
-    page.tsx                 /                                사이트 메인
+    layout.tsx               폰트, 메타데이터, 공통 사이드 바 메뉴·푸터
+    globals.css              색 테마 (:root 의 shadcn 변수, 단색 검정 배경 + 주황)
+    page.tsx                 /                                대문
+    about/page.tsx           /about                           소개
     shows/page.tsx           /shows                           공연 목록
     shows/[show]/
       page.tsx               /shows/<공연>                    공연 페이지
@@ -38,8 +40,8 @@ src/
       reviews/page.tsx       /shows/<공연>/reviews            공연 후기
   features/
     shows/
-      data/                  공연마다 파일 하나 (예: 2026-12-05.ts) + index.ts 의 shows 목록
-      queries.ts             slug 로 공연 찾기, 주소 만들기 등
+      data/                  공연마다 번호로 된 파일 하나 (예: 2.ts) + index.ts 의 shows 목록
+      queries.ts             공연 번호로 찾기, 주소 만들기 등
       types.ts
       components/show-list.tsx
     setlist/
@@ -53,14 +55,17 @@ src/
       memory-store.ts        DATABASE_URL 없을 때 쓰는 로컬 개발용 저장소
       validation.ts          입력 규칙 (서버·클라이언트 공용)
       types.ts
-      components/comment-list.tsx, comment-form.tsx, review-event-card.tsx
+      components/comment-list.tsx, comment-form.tsx, reviews-card.tsx
   components/                여러 페이지 공용 컴포넌트
     logo.tsx                 밴드 로고 (public/knuzzle_logo.png)
     nav-card.tsx             큰 이동 버튼
-    page-header.tsx
+    site-nav.tsx             햄버거 버튼 + 사이드 바 메뉴 (메뉴 항목은 NAV_ITEMS)
+    social-links.tsx         대문 SNS 버튼 (모양·색만, 주소는 config/social-links.ts)
     back-link.tsx            "처음으로" 등 뒤로 가기 링크
     site-footer.tsx          후원 계좌 푸터
     ui/                      shadcn/ui 컴포넌트 (Sera 스타일, 직접 수정 가능)
+  config/
+    social-links.ts          SNS 프로필 주소 (인스타그램·유튜브). 비우면 그 버튼이 안 보임
   lib/
     db.ts                    Postgres 연결
     utils.ts                 cn() 등 공용 유틸
@@ -76,14 +81,20 @@ src/
 
 ## 공연 추가하기
 
-1. `src/features/shows/data/2026-12-05.ts` 를 복사해 새 파일을 만듭니다 (예: `2027-06-01.ts`).
-2. `slug`, 제목, 일시, 장소, `sections`(1부·2부 곡) 를 바꿉니다. `commentsSlug` 줄은 지웁니다.
-3. `src/features/shows/data/index.ts` 의 `shows` 맨 앞에 추가합니다.
+1. `src/features/shows/data/2.ts` 를 복사해 다음 번호로 새 파일을 만듭니다 (예: `3.ts`).
+2. `id`(파일 이름과 같은 번호), 제목, 일시, 장소, `sections`(1부·2부 곡) 를 바꿉니다. `commentsSlug` 줄은 지웁니다.
+   `reviews` 는 후기 상태입니다.
+   - `"open"`: 후기 이벤트 진행 중. "공연 후기 EVENT" 버튼, 작성 폼 + 남겨진 후기 목록
+   - `"closed"`: 이벤트가 끝남. "공연 후기 보기" 버튼, 남겨진 후기 목록만 (새 후기는 서버에서도 거절)
+   - `"none"`: 후기 이벤트가 없던 공연. 후기 페이지와 버튼이 없음
+   이벤트가 끝나면 `"open"` 을 `"closed"` 로 바꿔 다시 배포하세요.
+3. `src/features/shows/data/index.ts` 에서 import 하고 `allShows` 에 추가합니다. 목록은 번호가 큰 공연부터 자동으로 정렬됩니다.
+   번호가 겹치거나 1 미만이면 빌드·개발 서버가 에러로 알려줍니다.
 
-빌드하면 `/shows/<slug>` 아래 공연·셋리스트·후기 페이지가 만들어지고, 후기는 공연별로 따로 저장됩니다
-(DB `comments.page_slug` = 공연의 slug).
+빌드하면 `/shows/<id>` 아래 공연·셋리스트·후기 페이지가 만들어지고, 후기는 공연별로 따로 저장됩니다
+(DB `comments.page_slug` = `show-<id>`, 예: `show-3`).
 
-> 2026-12-05 공연은 사이트를 합치기 전부터 후기가 `page_slug = 'main'` 으로 저장돼 있어서
+> 2번 공연(2026.12.05)은 사이트를 합치기 전부터 후기가 `page_slug = 'main'` 으로 저장돼 있어서
 > data 에 `commentsSlug: "main"` 을 두었습니다. DB 를 바꿀 필요는 없습니다.
 
 ## UI
@@ -139,8 +150,9 @@ http://localhost:3000 에서 확인합니다. `DATABASE_URL` 이 없으면 메�
 
 ## 후기 관련 현재 상태
 
-- 로그인 없이 작성하는 이벤트 폼 (4문항): 이름/닉네임(필수, 20자), 기억에 남는 곡(선택, 100자, 셋리스트 곡 추천), 후기(필수, 1000자), SNS 게시 동의(필수)
-- 폼은 숨김 필드로 공연 slug 를 함께 보내고, 서버는 data 에 있는 공연만 받습니다.
+- 현재 공연별 상태: 1번 `none`(후기 없음), 2번 `closed`(이벤트 끝남, 목록만 공개)
+- 로그인 없이 작성하는 이벤트 폼 (4문항, `open` 인 공연만): 이름/닉네임(필수, 20자), 기억에 남는 곡(선택, 100자, 셋리스트 곡 추천), 후기(필수, 1000자), SNS 게시 동의(필수)
+- 폼은 숨김 필드로 공연 번호를 함께 보내고, 서버는 data 에 있는 공연만 받습니다.
 - 목록 공개 규칙 (`features/comments/service.ts` 의 `listPublicComments`)
   - **게시 원하지 않음**: DB 에만 저장되고 페이지에는 나오지 않음
   - **익명**: 닉네임 대신 "익명"으로 표시 (닉네임은 페이지로 아예 보내지 않음)
