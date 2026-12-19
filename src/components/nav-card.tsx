@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export type NavCardIcon = ComponentType<SVGProps<SVGSVGElement> & { strokeWidth?: number | string }>;
 
 /**
- * 대문 페이지의 큰 이동 버튼.
+ * 홈 페이지의 큰 이동 버튼.
  * [아이콘]  제목            [>]
  *           설명
  * - outline : 어두운 배경 + 주황빛 테두리 (셋리스트)

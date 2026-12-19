@@ -3,7 +3,7 @@ import { socialLinks } from "@/config/social-links";
 import { cn } from "@/lib/utils";
 
 /**
- * 대문의 SNS 프로필 버튼 (인스타그램, 유튜브).
+ * 홈의 SNS 프로필 버튼 (인스타그램, 유튜브).
  * 주소는 src/config/social-links.ts 에서 관리합니다. 이 파일에는 버튼 모양·색만 있습니다.
  *
  * 모양: 검은 알약 버튼 + 브랜드 색 그라데이션 테두리가 천천히 돌고, 뒤로 같은 색 빛이 번집니다.
