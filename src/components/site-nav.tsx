@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 /** 사이드 바 메뉴 항목. 항목을 늘리려면 여기에 추가하세요. */
 const NAV_ITEMS = [
   { href: "/", label: "대문" },
-  { href: "/about", label: "소개" },
+  // 소개 페이지(/about)는 내용을 채울 때까지 메뉴에서 숨겨 둡니다. 다시 보이려면 아래 줄의 // 를 지우세요.
+  // { href: "/about", label: "소개" },
   { href: "/shows", label: "공연" },
 ] as const;
 
