@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import logo from "../../public/knuzzle_logo.png";
 
 /**
- * 밴드 로고 (public/knuzzle_logo.png, 934×567).
+ * 밴드 로고 (public/knuzzle_logo.png, 2000×1000). 크리스마스 버전은 public/knuzzle_logo_christmas.png.
  * 정적 import 라서 크기는 자동으로 잡히고, next/image 가 기기에 맞는 크기로 줄여서 보냅니다.
  *
  * 로고 이미지에 검은 배경이 있어서, mix-blend-lighten 으로 검은 부분이 뒤 배경에
