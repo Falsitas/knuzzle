@@ -21,7 +21,8 @@ export function getPart(show: Show, param: string): Part | null {
   return getParts(show).find((p) => p.number === n) ?? null;
 }
 
-/** "기억에 남는 곡" 추천 목록 (모든 부의 곡, 중복 제거) */
+/** "기억에 남는 곡" 추천 목록 (모든 부의 곡 + 앵콜 곡, 중복 제거) */
 export function getSongTitles(show: Show): string[] {
-  return [...new Set(show.sections.flatMap((s) => s.songs.map((song) => song.title)))];
+  const songs = show.sections.flatMap((s) => [...s.songs, ...(s.encore ?? [])]);
+  return [...new Set(songs.map((song) => song.title))];
 }

@@ -113,7 +113,7 @@ function NavLinks({ pathname, onNavigate }: { pathname: string | null; onNavigat
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "block rounded-lg px-4 py-3 text-lg font-semibold outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring",
+                "block rounded-lg px-4 py-3 font-heading text-xl outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring",
                 active ? "text-primary" : "text-sidebar-foreground",
               )}
             >

@@ -13,8 +13,11 @@ export default function ShowsPage() {
     <main className="mx-auto flex w-full max-w-md flex-col items-center px-5 pb-16 pt-16 text-center">
       <Logo className="h-auto w-full" />
 
-      <section aria-labelledby="shows-heading" className="mt-14 w-full">
-        <h2 id="shows-heading" className="mb-4 text-left text-2xl font-bold">
+      <section aria-labelledby="shows-heading" className="mt-11 w-full">
+        <p aria-hidden="true" className="font-display text-[11px] font-semibold tracking-[0.32em] text-primary">
+          SHOWS
+        </p>
+        <h2 id="shows-heading" className="mb-6 mt-2 font-heading text-3xl">
           공연
         </h2>
         <ShowList shows={shows} />

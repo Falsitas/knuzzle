@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/back-link";
-import { Separator } from "@/components/ui/separator";
 import { CommentForm } from "@/features/comments/components/comment-form";
 import { CommentList } from "@/features/comments/components/comment-list";
 import { getSongTitles } from "@/features/setlist/parts";
@@ -50,35 +49,40 @@ function ReviewsContent({ param }: { param: string }) {
       <BackLink href={showHref(show)} label="공연 정보" />
 
       {show.reviews === "open" ? (
-        <section aria-labelledby="review-event-title" className="rounded-3xl border bg-card px-5 pb-6 pt-5">
-          <header className="mb-4 rounded-2xl bg-background/70 px-5 py-6">
-            <h1 id="review-event-title" className="text-3xl font-bold text-primary">
-              너도 즐겼잖아?
-            </h1>
-            <p className="mt-4 text-lg">KNUZZLE LIVE REVIEW EVENT</p>
-            <p className="mt-1 text-sm text-muted-foreground">{showDay(show)}</p>
-          </header>
+        <section aria-labelledby="review-event-title" className="neon neon-hot rounded-3xl [--neon-glow:0.5]">
+          <div className="neon-inner px-5 pb-5 pt-[22px]">
+            <header>
+              <p className="font-display text-[11px] font-semibold tracking-[0.2em] text-primary">
+                KNUZZLE LIVE REVIEW EVENT
+              </p>
+              <h1 id="review-event-title" className="text-glow mt-2.5 font-heading text-[34px] leading-tight text-primary">
+                너도 즐겼잖아?
+              </h1>
+              <p className="mt-1 font-display text-xs text-muted-foreground">{showDay(show)}</p>
+            </header>
 
-          <CommentForm showId={show.id} songOptions={getSongTitles(show)} />
+            <CommentForm showId={show.id} songOptions={getSongTitles(show)} />
+          </div>
         </section>
       ) : (
-        <header className="rounded-3xl border bg-card px-5 py-6">
-          <h1 className="text-3xl font-bold text-primary">공연 후기</h1>
-          <p className="mt-4 text-lg">KNUZZLE LIVE REVIEW</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {showDay(show)} · {show.venue}
-          </p>
+        <header className="neon neon-hot rounded-3xl [--neon-glow:0.5]">
+          <div className="neon-inner px-5 py-[22px]">
+            <p className="font-display text-[11px] font-semibold tracking-[0.2em] text-primary">KNUZZLE LIVE REVIEW</p>
+            <h1 className="text-glow mt-2.5 font-heading text-[34px] leading-tight text-primary">공연 후기</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              <span className="font-display text-xs">{showDay(show)}</span> · {show.venue}
+            </p>
+          </div>
         </header>
       )}
 
-      <section className={show.reviews === "open" ? "mt-14" : "mt-10"} aria-labelledby="reviews-heading">
+      <section className="mt-12" aria-labelledby="reviews-heading">
         <Suspense
           fallback={
             <>
-              <h2 id="reviews-heading" className="text-2xl font-bold">
+              <h2 id="reviews-heading" className="font-heading text-2xl">
                 남겨진 후기
               </h2>
-              <Separator className="mb-2 mt-4" />
               <p className="py-8 text-center text-sm text-muted-foreground">불러오는 중…</p>
             </>
           }

@@ -1,10 +1,9 @@
 import type { SVGProps } from "react";
-import { cn } from "@/lib/utils";
 
 /**
  * 컵 받침에 꽂힌 촛불 그림 (참고 이미지 스타일).
  * - 크림색 초 + 촛농, 주황 불꽃(안쪽 노랑) + 빛줄기, 줄무늬 주황 컵 받침(손잡이)
- * - 자체 색을 쓰므로 어두운 배경 위에 올려야 잘 보입니다 (CandleBadge 참고).
+ * - 자체 색을 쓰므로 어두운 배경 위에 올려야 잘 보입니다 (셋리스트의 후기 버튼).
  * - 불꽃 일렁임 / 빛줄기 깜빡임은 globals.css 의 .candle-icon__flame / __rays
  *   ("동작 줄이기" 설정을 켠 기기에서는 멈춰 있음)
  */
@@ -45,20 +44,5 @@ export function CandleIcon(props: SVGProps<SVGSVGElement>) {
       <path d="M16 41.2 C19 40 21.4 42.4 24 41.3 C26.6 40.2 29 42.4 32 41.2" stroke="#a8430a" strokeWidth="1.3" />
       <ellipse cx="24" cy="45.4" rx="6" ry="1.1" fill="#a8430a" />
     </svg>
-  );
-}
-
-/** 촛불 그림을 검은 동그라미 위에 올린 배지. 주황 버튼 위에서도 원래 색이 잘 보입니다. */
-export function CandleBadge({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "grid size-14 shrink-0 place-items-center rounded-full bg-background shadow-inner",
-        className,
-      )}
-    >
-      <CandleIcon className="size-11" />
-    </span>
   );
 }

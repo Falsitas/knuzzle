@@ -8,7 +8,7 @@ import { NavCard } from "@/components/nav-card";
 import { ReviewsCard } from "@/features/comments/components/reviews-card";
 import { getParts } from "@/features/setlist/parts";
 import { shows } from "@/features/shows/data";
-import { getShow, showLabel } from "@/features/shows/queries";
+import { getShow, showDay, showLabel } from "@/features/shows/queries";
 
 // 부마다 번갈아 쓰는 음표 아이콘 (1부 ♫, 2부 ♪ …)
 const partIcons = [Music, Music2];
@@ -43,18 +43,28 @@ function ShowContent({ param }: { param: string }) {
   const show = getShow(param);
   if (!show) notFound();
 
+  // "2026.12.05 (토) 19:00" → 날짜는 크게, 나머지("(토) 19:00")는 장소와 함께 작게
+  const day = showDay(show);
+  const time = show.date.slice(day.length).trim();
+  const parts = getParts(show);
+
   return (
     <div className="flex flex-col items-center pt-4 text-center">
       <Logo className="h-auto w-full" />
 
-      {show.title && (
-        <h1 className="mt-8 font-heading text-4xl font-semibold leading-tight">{show.title}</h1>
-      )}
-      <p className="mt-3 text-sm text-muted-foreground">{show.date}</p>
-      <p className="text-sm text-muted-foreground">{show.venue}</p>
+      <p aria-hidden="true" className="mt-8 font-display text-[11px] font-semibold tracking-[0.32em] text-primary">
+        LIVE
+      </p>
+      {show.title && <h1 className="mt-2 font-heading text-4xl leading-tight">{show.title}</h1>}
+      <p className={show.title ? "mt-2 font-display text-base font-bold" : "mt-2 font-display text-[22px] font-extrabold"}>
+        {day}
+      </p>
+      <p className="mt-1.5 text-sm font-medium text-muted-foreground">
+        {[time, show.venue].filter(Boolean).join(" · ")}
+      </p>
 
-      <nav aria-label="공연 페이지 이동" className="mt-12 flex w-full flex-col gap-4">
-        {getParts(show).map((part, i) => (
+      <nav aria-label="공연 페이지 이동" className="mt-10 flex w-full flex-col gap-4">
+        {parts.map((part, i) => (
           <NavCard
             key={part.href}
             href={part.href}

@@ -56,15 +56,16 @@
 }
 
 @theme inline {
-  /* 사이트 기본 폰트: 제목(font-heading)·본문(font-sans) 모두 Noto Sans KR */
-  --font-sans: var(--font-noto-sans-kr), system-ui, "Apple SD Gothic Neo",
+  /*
+   * 사이트 폰트 (layout.tsx 에서 불러옴)
+   * - font-sans    : Pretendard. 본문·설명·입력칸 (기본값)
+   * - font-heading : G마켓 산스 Bold. 한글 제목
+   * - font-display : Unbounded. 영문·숫자 제목, 버튼, 번호 (한글은 G마켓 산스로 자동 연결)
+   */
+  --font-sans: "Pretendard Variable", Pretendard, system-ui, "Apple SD Gothic Neo",
     "Malgun Gothic", sans-serif;
-  --font-heading: var(--font-sans);
-
-  /* 셋리스트 페이지 전용 손글씨 (src/features/setlist/fonts.ts) */
-  --font-setlist-title: var(--font-yeon-sung), var(--font-noto-sans-kr), cursive;
-  --font-setlist-note: var(--font-gaegu), var(--font-noto-sans-kr), cursive;
-  --font-setlist-display: var(--font-permanent-marker), var(--font-yeon-sung), cursive;
+  --font-heading: var(--font-gmarket-sans), var(--font-sans);
+  --font-display: var(--font-unbounded), var(--font-gmarket-sans), var(--font-sans);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -146,38 +147,102 @@
 }
 
 /*
- * 홈 SNS 버튼 (src/components/social-links.tsx)
- * 테두리·빛: --social-colors 그라데이션이 천천히 회전, 마우스를 올리면 빛줄기가 스쳐 지나감.
- * "동작 줄이기" 설정을 켠 기기에서는 멈춰 있습니다.
+ * 네온 테두리 (홈 SNS 버튼과 모든 버튼·카드 공통)
+ * 검은 안쪽(.neon-inner) + 그라데이션 테두리 1.5px + 뒤로 번지는 빛.
+ *
+ *   <a class="neon neon-orange rounded-full">
+ *     <span class="neon-inner">…<span class="neon-shine" /></span>
+ *   </a>
+ *
+ * 색: neon-orange(주황, 기본 버튼) / neon-hot(빨강~주황, 강조) / neon-soft(회색 + 주황 한 점, 보조)
+ *     또는 style 의 --neon-colors 로 직접 지정 (홈 SNS 버튼)
+ * neon-spin   : 테두리 그라데이션이 천천히 회전
+ * neon-shine  : 마우스를 올리면(모바일은 누르면) 빛줄기가 한 번 스쳐 지나감
+ * "동작 줄이기" 설정을 켠 기기에서는 회전·빛줄기가 멈춰 있습니다.
  */
-@property --social-angle {
+@property --neon-angle {
   syntax: "<angle>";
-  initial-value: 0deg;
+  initial-value: 40deg;
   inherits: false;
 }
-.social-link,
-.social-link__glow {
-  background: conic-gradient(from var(--social-angle), var(--social-colors));
-}
-.social-link__shine {
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.28), transparent);
-  transform: translateX(0) skewX(-20deg);
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .social-link,
-  .social-link__glow {
-    animation: social-spin 5s linear infinite;
+/* components 층: 같은 요소에 붙인 Tailwind 클래스(p-*, flex 등)가 이 값보다 우선합니다 */
+@layer components {
+  .neon-orange { --neon-colors: #ff7a1a, #ffb27a, #c25a10, #ff9545, #ff7a1a; }
+  .neon-hot { --neon-colors: #ff0033, #ff7a1a, #ffd27a, #ff7a1a, #ff0033; --neon-glow: 0.7; }
+  .neon-soft { --neon-colors: #3a3a3a, #ff7a1a, #3a3a3a, #3a3a3a, #3a3a3a; --neon-glow: 0.18; }
+
+  .neon {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    padding: 1.5px;
+    background: conic-gradient(from var(--neon-angle), var(--neon-colors));
   }
-  .social-link:hover .social-link__shine,
-  .social-link:focus-visible .social-link__shine {
-    animation: social-shine 0.8s ease-out;
+  /* 뒤로 번지는 빛 */
+  .neon::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: inherit;
+    filter: blur(14px);
+    opacity: var(--neon-glow, 0.45);
+    transition: opacity 0.3s;
+  }
+  /* 입력칸: 평소 회색, 입력 중에는 주황 테두리 */
+  .neon-field:focus-within {
+    --neon-colors: #ff7a1a, #ffb27a, #c25a10, #ff9545, #ff7a1a;
+    --neon-glow: 0.35;
+  }
+  .neon-inner {
+    position: relative;
+    overflow: hidden;
+    border-radius: inherit;
+    background: #000;
+    transition: background-color 0.3s;
+  }
+  /* 링크·버튼일 때: 마우스를 올리면 빛이 밝아짐 */
+  :is(a, button:enabled).neon:hover::before,
+  :is(a, button:enabled).neon:focus-visible::before {
+    opacity: min(calc(var(--neon-glow, 0.45) * 2), 1);
+  }
+  :is(a, button:enabled).neon:hover > .neon-inner {
+    background: rgb(0 0 0 / 0.75);
+  }
+  .neon-shine {
+    pointer-events: none;
+    position: absolute;
+    inset-block: 0;
+    left: -50%;
+    width: 50%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.28), transparent);
+    transform: translateX(0) skewX(-20deg);
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .neon-spin {
+      animation: neon-spin 5s linear infinite;
+    }
+    .neon:hover .neon-shine,
+    .neon:focus-visible .neon-shine {
+      animation: neon-shine 0.8s ease-out;
+    }
   }
 }
-@keyframes social-spin {
-  to { --social-angle: 360deg; }
+
+@keyframes neon-spin {
+  from { --neon-angle: 40deg; }
+  to { --neon-angle: 400deg; }
 }
-@keyframes social-shine {
+@keyframes neon-shine {
   0% { opacity: 1; transform: translateX(0) skewX(-20deg); }
   100% { opacity: 1; transform: translateX(400%) skewX(-20deg); }
+}
+
+/* 큰 주황 제목 뒤로 번지는 빛 (SETLIST, 너도 즐겼잖아?) */
+@layer components {
+  .text-glow {
+    text-shadow: 0 0 24px rgb(255 122 26 / 0.55);
+  }
 }

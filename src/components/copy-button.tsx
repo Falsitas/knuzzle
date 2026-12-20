@@ -30,10 +30,12 @@ export function CopyButton({ value, label = "복사" }: { value: string; label?:
       type="button"
       onClick={copy}
       aria-label={label}
-      className="inline-flex items-center gap-1 rounded-full border border-primary/40 px-2.5 py-0.5 text-xs text-primary transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-ring"
+      className="neon neon-soft rounded-full p-px outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      {copied ? <Check aria-hidden="true" className="size-3.5" /> : <Copy aria-hidden="true" className="size-3.5" />}
-      <span aria-live="polite">{copied ? "복사됨" : "복사"}</span>
+      <span className="neon-inner flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold text-primary">
+        {copied ? <Check aria-hidden="true" className="size-3.5" /> : <Copy aria-hidden="true" className="size-3.5" />}
+        <span aria-live="polite">{copied ? "복사됨" : "복사"}</span>
+      </span>
     </button>
   );
 }
