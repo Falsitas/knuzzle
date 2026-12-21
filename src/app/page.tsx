@@ -9,7 +9,7 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex min-h-[80svh] w-full max-w-md flex-col items-center justify-center px-5 py-16">
       <h1 className="w-full">
-        <Logo className="h-auto w-full" />
+        <Logo className="h-auto w-full" linkHome={false} />
       </h1>
       <SocialLinks className="mt-10 w-full" />
     </main>
