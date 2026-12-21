@@ -53,19 +53,6 @@ function PartContent({ showParam, partParam }: { showParam: string; partParam: s
       <SetlistHeading partTitle={part.title} subtitle={show.title || `${showDay(show)} · ${show.venue}`} />
 
       <SongList songs={part.songs} />
-
-      {/* 앵콜 곡 (data 의 encore). 번호 대신 E 로 표시하고, 비어 있으면 나오지 않습니다. */}
-      {part.encore && part.encore.length > 0 && (
-        <section aria-labelledby="encore-heading" className="mt-14">
-          <h2
-            id="encore-heading"
-            className="text-glow mb-5 text-center font-display text-[32px] font-extrabold leading-none tracking-[0.04em] text-primary"
-          >
-            ENCORE
-          </h2>
-          <SongList songs={part.encore} marker="E" />
-        </section>
-      )}
     </>
   );
 }
