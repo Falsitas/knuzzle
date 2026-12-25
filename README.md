@@ -7,7 +7,7 @@ Next.js 16 (App Router) + PostgreSQL, 배포는 Vercel + Supabase.
 
 | 경로 | 내용 |
 |---|---|
-| `/` | 홈: 로고 + 푸터. 오른쪽 위 햄버거 버튼으로 사이드 바 메뉴(홈·공연)를 여닫음 (모든 페이지 공통) |
+| `/` | 홈: 로고 + 지난공연보기 버튼(`/shows`) + SNS 버튼 + 푸터. 오른쪽 위 햄버거 버튼으로 사이드 바 메뉴(홈·공연)를 여닫음 (모든 페이지 공통) |
 | `/about` | 소개 (지금은 인사 문구만. 메뉴에서는 숨겨 둠, 주소로는 열림) |
 | `/shows` | 공연 목록: 로고 + 전체 공연 카드 |
 | `/shows/<공연>` | 공연 페이지: 공연 정보, 셋리스트·후기로 가는 링크 |
@@ -60,6 +60,7 @@ src/
     logo.tsx                 밴드 로고 (public/knuzzle_logo.png)
     nav-card.tsx             큰 이동 버튼
     site-nav.tsx             햄버거 버튼 + 사이드 바 메뉴 (메뉴 항목은 NAV_ITEMS)
+    past-shows-button.tsx    홈의 강조 버튼 "지난공연보기" (/shows 로 이동)
     social-links.tsx         홈 SNS 버튼 (모양·색만, 주소는 config/social-links.ts)
     back-link.tsx            "처음으로" 등 뒤로 가기 링크
     site-footer.tsx          후원 계좌 푸터
